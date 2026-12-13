@@ -12,7 +12,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",
-    "postbuild": "node scripts/build-id.mjs"
+    "postbuild": "node scripts/build-id.mjs && node scripts/check-anclas.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^6.0.3",

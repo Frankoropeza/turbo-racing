@@ -10,7 +10,7 @@ hero:
   imagen: ../../assets/images/hero-mini-z.jpg
   alt: Carro de radio control de rally azul sobre fondo negro
   botones:
-    - { label: Explorar experiencias, href: '#experiencias', estilo: solido }
+    - { label: Experiencias de manejo, href: '#experiencias', estilo: solido }
     - { label: Cotizar evento, href: /contacto/, estilo: contorno }
 accesos:
   - { title: Eventos corporativos, subtitle: Team building y B2B, href: /servicios/corporativo/ }

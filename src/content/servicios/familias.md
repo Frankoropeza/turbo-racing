@@ -11,12 +11,12 @@ hero:
   alt: Niña piloteando un dron en un campo abierto
   botones:
     - { label: Paquetes grupales, href: '/contacto/?servicio=familias', estilo: solido }
-    - { label: Ver carros RC, href: /catalogo/carros-rc/, estilo: contorno }
+    - { label: Catálogo de carros RC, href: /catalogo/carros-rc/, estilo: contorno }
 resumen:
   nombre: Family Adrenaline
   texto: Excursiones de fin de semana con renta de equipo. Diversión para todas las edades con supervisión en todo momento.
   puntos: ['Equipos listos para usar', 'Instructores', 'Pistas seguras']
-  enlace: Saber más
+  enlace: Detalle del servicio
 seccion:
   badge: Diversión segura
   title: Momentos de *adrenalina*

@@ -11,12 +11,12 @@ hero:
   alt: Equipo de trabajo reunido en una sala de juntas durante una presentación
   botones:
     - { label: Solicitar dossier, href: '/contacto/?servicio=corporativo', estilo: solido }
-    - { label: Ver catálogo de equipo, href: /catalogo/drones-pro/, estilo: contorno }
+    - { label: Catálogo de drones profesionales, href: /catalogo/drones-pro/, estilo: contorno }
 resumen:
   nombre: Turbo Corporate
   texto: Team building de alto impacto. Carreras de relevos y retos técnicos para empresas que buscan innovación y adrenalina.
   puntos: ['Telemetría en vivo', 'Aftermovies 4K', 'Dinámicas a la medida']
-  enlace: Saber más
+  enlace: Detalle del servicio
 seccion:
   badge: Valor agregado
   title: Ingeniería *humana*

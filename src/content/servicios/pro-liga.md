@@ -11,7 +11,7 @@ hero:
   alt: Pista de carros RC al aire libre con pilotos compitiendo
   botones:
     - { label: Inscribirse a la liga, href: '/contacto/?servicio=pro-liga', estilo: solido }
-    - { label: Ver equipos de competencia, href: /catalogo/carros-rc/, estilo: contorno }
+    - { label: Equipos de competencia, href: /catalogo/carros-rc/, estilo: contorno }
 resumen:
   nombre: Pro Liga México
   texto: La arena para los expertos. Competencias de FPV Racing y drift RC con ranking de pilotos y premios.
