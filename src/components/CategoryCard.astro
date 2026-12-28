@@ -16,13 +16,13 @@ const [texto] = parrafos(categoria);
 ---
 
 <article class:list={['card', href && 'card--gama']} id={href ? undefined : id} data-tipo={tipo}>
-  <Image src={imagen} alt={alt} widths={[400, 640, 800, 1000]} sizes="(min-width: 65rem) 33vw, (min-width: 39rem) 50vw, 100vw" class="card__img" />
+  <Image src={imagen} alt={alt} widths={href ? [240, 400] : [400, 640, 800, 1000]} sizes={href ? '7rem' : '(min-width: 65rem) 33vw, (min-width: 39rem) 50vw, 100vw'} class="card__img" />
   <div class="card__body">
     <p class="card__meta">{etiqueta} · {escala}</p>
     <h3>{href ? <a href={href}>{title}</a> : title}</h3>
-    <p set:html={texto} />
     {!href && (
       <Fragment>
+        <p set:html={texto} />
         <ul class="puntos">{specs.map((s) => <li>{s}</li>)}</ul>
         <a class="enlace" href="/contacto/?servicio=catalogo">Cotizar {title}</a>
       </Fragment>
@@ -31,11 +31,8 @@ const [texto] = parrafos(categoria);
 </article>
 
 <style>
-  /* En celular la gama es una fila: foto a la izquierda y texto a la derecha. */
-  @media (max-width: 38.99rem) {
-    .card--gama { display: grid; grid-template-columns: 7rem minmax(0, 1fr); }
-    .card--gama :global(.card__img) { height: 100%; aspect-ratio: auto; }
-    .card--gama .card__body { gap: .35rem; padding: .9rem 1rem; }
-    .card--gama .card__body > p:last-child { display: none; }
-  }
+  /* En la portada la gama es una fila: foto a la izquierda y nombre a la derecha. */
+  .card--gama { display: grid; grid-template-columns: 7rem minmax(0, 1fr); }
+  .card--gama :global(.card__img) { height: 100%; aspect-ratio: auto; }
+  .card--gama .card__body { justify-content: center; gap: .35rem; min-height: 6rem; padding: .9rem 1rem; }
 </style>

@@ -59,15 +59,14 @@ const h1 = partirTitulo(hero.titulo);
   {secciones.experiencias && (
     <section class="section" id="experiencias" aria-labelledby="experiencias-title">
       <div class="container">
-        <SectionHeader badge={secciones.experiencias.badge} title={sinAcento(secciones.experiencias.title)} subtitle={secciones.experiencias.parrafos} id="experiencias-title" />
-        <ul class="reticula">
+        <SectionHeader badge={secciones.experiencias.badge} title={sinAcento(secciones.experiencias.title)} subtitle={secciones.experiencias.parrafos[0]} id="experiencias-title" />
+        <ul class="reticula servicios">
           {servicios.map((s) => (
             <li class="card">
               <Image src={s.data.hero.imagen} alt={s.data.hero.alt} widths={[400, 640, 800]} sizes="(min-width: 65rem) 33vw, 100vw" class="card__img" />
               <div class="card__body">
                 <h3>{s.data.resumen.nombre}</h3>
                 <p>{s.data.resumen.texto}</p>
-                <ul class="puntos">{s.data.resumen.puntos.map((p) => <li>{p}</li>)}</ul>
                 <a class="enlace" href={`/servicios/${s.id}/`}>{s.data.resumen.enlace}</a>
               </div>
             </li>
@@ -80,7 +79,7 @@ const h1 = partirTitulo(hero.titulo);
   {lineas.map(({ id, texto, enlace, gamas }, i) => texto && (
     <section class:list={['section', i === 0 && 'section--bg']} id={id} aria-labelledby={`${id}-title`}>
       <div class="container">
-        <SectionHeader badge={texto.badge} title={sinAcento(texto.title)} subtitle={texto.parrafos} id={`${id}-title`} />
+        <SectionHeader badge={texto.badge} title={sinAcento(texto.title)} subtitle={texto.parrafos[0]} id={`${id}-title`} />
         <ul class="reticula">
           {gamas.map((cat) => <li><CategoryCard categoria={cat} href={`/catalogo/${id}/#${slug(cat.id)}`} /></li>)}
         </ul>
@@ -124,8 +123,8 @@ const h1 = partirTitulo(hero.titulo);
   {secciones.noticias && (
     <section class="section" id="ultimas-noticias" aria-labelledby="noticias-title">
       <div class="container">
-        <SectionHeader badge="Blog" title={sinAcento(secciones.noticias.title)} subtitle={secciones.noticias.parrafos} id="noticias-title" />
-        <ul class="reticula">{noticias.map((n) => <li><ArticleCard noticia={n} /></li>)}</ul>
+        <SectionHeader badge="Blog" title={sinAcento(secciones.noticias.title)} subtitle={secciones.noticias.parrafos[0]} id="noticias-title" />
+        <ul class="reticula noticias">{noticias.map((n) => <li><ArticleCard noticia={n} /></li>)}</ul>
       </div>
     </section>
   )}
@@ -135,6 +134,13 @@ const h1 = partirTitulo(hero.titulo);
 
 <style>
   .reticula > li:not(.card) { display: grid; }
+  @media (max-width: 38.99rem) {
+    .servicios :global(.card__img) { aspect-ratio: 2 / 1; }
+    .noticias :global(.card) { display: grid; grid-template-columns: 7rem minmax(0, 1fr); }
+    .noticias :global(.card__img) { height: 100%; aspect-ratio: auto; }
+    .noticias :global(.card__body) { gap: .35rem; padding: .9rem 1rem; }
+    .noticias :global(.card__body > p:not(.card__meta)) { display: none; }
+  }
   .tras { margin-block-start: 1.75rem; }
-  .banda img { width: 100%; height: clamp(14rem, 8rem + 20vi, 30rem); object-fit: cover; object-position: center 72%; }
+  .banda img { width: 100%; height: clamp(11rem, 8rem + 12vi, 20rem); object-fit: cover; object-position: center 72%; }
 </style>
