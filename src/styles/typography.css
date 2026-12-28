@@ -1,0 +1,25 @@
+.prosa { line-height: 1.75; font-size: var(--text-fluid-16-17); overflow-wrap: break-word; }
+.prosa--medida { max-inline-size: 72ch; }
+main :is(p, dd, td, .prosa li) a { text-decoration: underline; text-underline-offset: .18em; }
+main :is(h1, h2, h3, h4) { text-wrap: balance; }
+.prosa table, main table { font-variant-numeric: tabular-nums; }
+
+.prosa h2 { font-size: var(--text-fluid-24-32); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; margin: 2.75rem 0 1rem; }
+.prosa > h2:first-child { margin-block-start: 0; }
+.prosa h3 { font-size: var(--text-fluid-20-24); font-weight: 600; line-height: 1.3; margin: 2rem 0 .7rem; }
+.prosa :is(h4, h5) { font-size: var(--text-fluid-16-17); font-weight: 700; margin: 1.5rem 0 .5rem; }
+.prosa p { margin-block-end: 1.1rem; }
+.prosa :is(ul, ol) { margin-block-end: 1.25rem; padding-inline-start: 1.4rem; }
+.prosa ul { list-style: disc; }
+.prosa ol { list-style: decimal; }
+.prosa li { margin-block-end: .5rem; }
+.prosa li::marker { color: var(--c-primary); }
+.prosa a { color: var(--c-primary); font-weight: 500; }
+.prosa a:hover { color: var(--c-primary-dark); }
+.prosa strong { font-weight: 650; }
+.prosa blockquote { border-inline-start: 3px solid var(--c-accent); padding-inline-start: 1.1rem; margin-block: 1.5rem; }
+.prosa .tabla { overflow-x: auto; margin-block: 1.5rem; border: 1px solid var(--c-border); border-radius: var(--radius-sm); }
+.prosa table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: var(--text-fluid-14-15); line-height: 1.5; }
+.prosa :is(th, td) { padding: .7rem .9rem; text-align: start; vertical-align: top; border-block-end: 1px solid var(--c-border); }
+.prosa thead th { background: var(--c-bg-alt); font-weight: 650; }
+.prosa tbody tr:last-child td { border-block-end: 0; }

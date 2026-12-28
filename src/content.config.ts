@@ -29,7 +29,7 @@ const encabezado = z.object({
 });
 
 const cta = z.object({
-  /** `*texto*` se muestra en itálica serif. */
+  /** `*texto*` se muestra en color de acento. */
   titulo: z.string(),
   texto: z.string(),
   boton,
@@ -38,6 +38,13 @@ const cta = z.object({
 const item = z.object({
   title: z.string(),
   description: z.string(),
+});
+
+/** Preguntas visibles de la página; la misma lista alimenta los datos estructurados. */
+const faq = z.object({
+  titulo: z.string(),
+  texto: z.string(),
+  preguntas: z.array(z.object({ pregunta: z.string(), respuesta: z.string() })).min(8),
 });
 
 /* ───────────── Colecciones ───────────── */
@@ -55,7 +62,7 @@ const paginas = defineCollection({
       hero: z
         .object({
           badge: z.string(),
-          /** Titular; `*texto*` se muestra en itálica serif. */
+          /** Titular; `*texto*` se muestra en color de acento. */
           titulo: z.string(),
           tagline: z.string(),
           imagen: image(),
@@ -63,19 +70,9 @@ const paginas = defineCollection({
           botones: z.array(boton).default([]),
         })
         .optional(),
-      accesos: z.array(z.object({ title: z.string(), subtitle: z.string(), href: z.string() })).optional(),
       secciones: z.record(z.string(), encabezado).optional(),
-      porque: z
-        .object({
-          titulo: z.string(),
-          texto: z.string(),
-          tarjeta: z.object({ titulo: z.string(), texto: z.string(), boton }),
-        })
-        .optional(),
-      proceso: z
-        .object({ badge: z.string(), titulo: z.string(), pasos: z.array(item) })
-        .optional(),
       cta: cta.optional(),
+      faq: faq.optional(),
       actualizado: z.coerce.date().optional(),
     }),
 });
@@ -91,7 +88,7 @@ const servicios = defineCollection({
       orden: z.number().int(),
       hero: z.object({
         badge: z.string(),
-        /** Titular; `*texto*` se muestra en itálica serif. */
+        /** Titular; `*texto*` se muestra en color de acento. */
         titulo: z.string(),
         texto: z.string(),
         imagen: image(),
@@ -111,6 +108,7 @@ const servicios = defineCollection({
         .object({ imagen: image(), alt: z.string(), titulo: z.string() })
         .optional(),
       cta,
+      faq,
     }),
 });
 
@@ -143,6 +141,7 @@ const catalogo = defineCollection({
         })
         .optional(),
       cta,
+      faq,
     }),
 });
 

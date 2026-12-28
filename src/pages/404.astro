@@ -1,17 +1,22 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Boton from '@components/Boton.astro';
+import SectionMenu from '@components/SectionMenu.astro';
 ---
 
-<BaseLayout seo={{ tipo: 'error', title: 'Página no encontrada', description: 'La página que buscas no existe o cambió de dirección. Vuelve al inicio de Turbo Racing o explora nuestros servicios.', path: '/404/', noindex: true }}>
-  <section class="contenedor flex min-h-[60vh] flex-col justify-center py-24">
-    <p class="etiqueta">Error 404</p>
-    <h1 class="mt-5 max-w-3xl text-5xl font-medium leading-[1.02] tracking-display text-ink md:text-7xl">
-      Esta página se salió <em class="acento">de la pista.</em>
-    </h1>
-    <div class="mt-10 flex flex-wrap gap-3">
-      <Boton href="/">Volver al inicio</Boton>
-      <Boton href="/contacto/" estilo="contorno">Contacto</Boton>
+<BaseLayout seo={{ tipo: 'error', title: 'Página no encontrada', description: 'La página que buscas no existe o cambió de dirección. Desde aquí llegas a los servicios, los catálogos y las guías de Turbo Racing.', path: '/404/', noindex: true }}>
+  <section class="section">
+    <div class="container perdida">
+      <p>Error 404</p>
+      <h1>Esta página se salió <span>de la pista.</span></h1>
+      <a class="btn btn--ink" href="/">Portada de Turbo Racing</a>
     </div>
   </section>
+  <SectionMenu />
 </BaseLayout>
+
+<style>
+  .perdida { display: grid; justify-items: start; gap: 1.5rem; }
+  .perdida p { font-weight: 600; color: var(--c-primary); }
+  .perdida h1 { font-size: var(--text-fluid-36-52); font-weight: 600; line-height: 1.08; letter-spacing: -.035em; }
+  .perdida h1 span { color: var(--c-primary); }
+</style>

@@ -1,0 +1,31 @@
+---
+import FaqLista from './FaqLista.astro';
+import type { Pregunta } from '@lib/prosa';
+
+interface Props {
+  items: readonly Pregunta[];
+  titulo: string;
+  texto: string;
+  /** Fondo papel, para alternar con la sección anterior. */
+  bg?: boolean;
+}
+
+const { items, titulo, texto, bg = false } = Astro.props;
+---
+
+<section class:list={['section', bg && 'section--bg']} id="faq" aria-labelledby="faq-title">
+  <div class="container faq">
+    <div class="faq__intro"><p>{texto}</p></div>
+    <div class="faq__lista"><FaqLista items={items} titulo={titulo} /></div>
+  </div>
+</section>
+
+<style>
+  .faq { display: grid; gap: 1.5rem; }
+  .faq__lista, .faq__intro { min-width: 0; }
+  .faq__intro { line-height: 1.7; color: var(--c-text-muted); order: 1; }
+  @media (min-width: 64rem) {
+    .faq { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; }
+    .faq__intro { border-block-start: 2px solid var(--c-accent); padding-block-start: 1rem; }
+  }
+</style>

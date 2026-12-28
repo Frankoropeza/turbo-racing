@@ -1,33 +1,34 @@
 ---
-import { conAcento } from '@lib/texto';
-
 interface Props {
-  badge: string;
+  badge?: string;
   title: string;
-  parrafos?: string[];
-  slogan?: string;
-  /** Número de sección («01»). Opcional. */
-  numero?: string;
-  /** Usa h1 cuando el encabezado abre la página. */
-  nivel?: 'h1' | 'h2';
+  /** Uno o varios párrafos. */
+  subtitle?: string | readonly string[];
+  /** Hace falta cuando otra sección apunta a este encabezado. */
+  id?: string;
 }
 
-const { badge, title, parrafos = [], slogan, numero, nivel = 'h2' } = Astro.props;
-const Heading = nivel;
-const tamano = nivel === 'h1' ? 'text-4xl md:text-6xl' : 'text-3xl md:text-5xl';
+const { badge, title, subtitle = [], id } = Astro.props;
+const parrafos = typeof subtitle === 'string' ? [subtitle] : subtitle;
 ---
 
-<div class="mb-12 grid gap-8 border-t border-line pt-8 md:mb-16 md:grid-cols-12">
-  <div class="md:col-span-6">
-    <p class="etiqueta mb-5">{numero && <span class="text-ink">{numero}</span>}{numero && ' — '}{badge}</p>
-    <Heading class={`${tamano} font-medium leading-[1.05] tracking-display text-ink`} set:html={conAcento(title)} />
-    {slogan && <p class="mt-4 text-base text-muted">{slogan}</p>}
+<div class="section-header">
+  <div class="section-header__left">
+    {badge && <span class="section-header__badge">{badge}</span>}
+    <h2 id={id} class="section-header__title">{title}</h2>
   </div>
-
-  {(parrafos.length > 0 || Astro.slots.has('default')) && (
-    <div class="max-w-xl space-y-4 text-base leading-relaxed text-muted md:col-span-5 md:col-start-8 md:pt-10 [&_strong]:font-medium [&_strong]:text-ink">
-      {parrafos.map((p) => <p>{p}</p>)}
-      <slot />
-    </div>
-  )}
+  <div class="section-header__right">
+    {parrafos.map((p) => <p class="section-header__subtitle">{p}</p>)}
+  </div>
 </div>
+
+<style>
+  .section-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-block-end: 2.25rem; }
+  .section-header__badge { display: block; font-size: .875rem; font-weight: 600; color: var(--c-primary); margin-block-end: .6rem; }
+  .section-header__title { font-size: var(--text-fluid-30-40); font-weight: 600; line-height: 1.15; letter-spacing: -.03em; }
+  .section-header__subtitle { color: var(--c-text-muted); line-height: 1.7; }
+  .section-header__subtitle + .section-header__subtitle { margin-block-start: .8rem; }
+  @media (min-width: 64rem) {
+    .section-header { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; align-items: end; }
+  }
+</style>

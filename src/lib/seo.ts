@@ -1,5 +1,6 @@
-import { site, redesActivas } from '@config/site';
-import { sinAcento } from './texto';
+import { CONTACT, COBERTURA, SITE, SOCIAL } from '@config/site';
+import { sinAcento, stripTags } from './texto';
+import type { Pregunta } from './prosa';
 
 export type TipoPagina = 'inicio' | 'servicio' | 'catalogo' | 'contacto' | 'noticias' | 'articulo' | 'legal' | 'error';
 
@@ -19,35 +20,37 @@ export interface SeoInput {
   articulo?: { autor: string; seccion?: string };
   servicio?: { nombre: string; tipo: string };
   items?: { nombre: string; url: string }[];
+  /** Preguntas visibles en la página; se emiten como FAQPage. */
+  faq?: readonly Pregunta[];
   noindex?: boolean;
 }
 
-const ORG_ID = `${site.url}/#organization`;
-const WEB_ID = `${site.url}/#website`;
+const ORG_ID = `${SITE.url}/#organization`;
+const WEB_ID = `${SITE.url}/#website`;
 
 /** Título final: evita duplicar la marca y respeta ~60 caracteres. */
 export function tituloCompleto(title: string, seoTitle?: string): string {
   const base = sinAcento(seoTitle ?? title).trim();
-  if (base.toLowerCase().includes(site.nombre.toLowerCase())) return base;
-  const conMarca = `${base} | ${site.nombre}`;
+  if (base.toLowerCase().includes(SITE.name.toLowerCase())) return base;
+  const conMarca = `${base} | ${SITE.name}`;
   return conMarca.length <= 60 ? conMarca : base;
 }
 
 export function urlAbsoluta(path: string): string {
-  return new URL(path, site.url).toString();
+  return new URL(path, SITE.url).toString();
 }
 
 function organizacion() {
-  const c = site.contacto;
-  const sameAs = redesActivas().map((r) => r.url);
+  const c = CONTACT;
+  const sameAs = SOCIAL.map((r) => r.href);
   const contactPoint =
-    c.telefono || c.email
+    c.phone || c.email
       ? [
           {
             '@type': 'ContactPoint',
             contactType: 'customer service',
             availableLanguage: ['es'],
-            ...(c.telefono ? { telephone: c.telefono } : {}),
+            ...(c.phone ? { telephone: c.phone } : {}),
             ...(c.email ? { email: c.email } : {}),
           },
         ]
@@ -55,11 +58,11 @@ function organizacion() {
   return {
     '@type': 'Organization',
     '@id': ORG_ID,
-    name: site.nombre,
-    url: `${site.url}/`,
-    logo: urlAbsoluta(site.logo),
-    description: site.descripcion,
-    areaServed: c.zonas.length ? c.zonas : { '@type': 'Country', name: 'México' },
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    logo: urlAbsoluta(SITE.logo),
+    description: SITE.description,
+    areaServed: COBERTURA.zonas.length ? COBERTURA.zonas : { '@type': 'Country', name: 'México' },
     ...(sameAs.length ? { sameAs } : {}),
     ...(contactPoint ? { contactPoint } : {}),
   };
@@ -69,9 +72,9 @@ function sitioWeb() {
   return {
     '@type': 'WebSite',
     '@id': WEB_ID,
-    name: site.nombre,
-    url: `${site.url}/`,
-    inLanguage: site.idioma,
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    inLanguage: SITE.lang,
     publisher: { '@id': ORG_ID },
   };
 }
@@ -91,7 +94,7 @@ function migasDePan(migas: Migaja[]) {
 /** JSON-LD por tipo de página. Sin reseñas ni calificaciones: el sitio no tiene datos verificables de ese tipo. */
 export function jsonLd(input: SeoInput) {
   const url = urlAbsoluta(input.path);
-  const imagen = urlAbsoluta(input.image ?? site.ogImage);
+  const imagen = urlAbsoluta(input.image ?? SITE.ogImage);
   const graph: Record<string, unknown>[] = [organizacion(), sitioWeb()];
 
   const pagina: Record<string, unknown> = {
@@ -100,7 +103,7 @@ export function jsonLd(input: SeoInput) {
     url,
     name: tituloCompleto(input.title, input.seoTitle),
     description: input.description,
-    inLanguage: site.idioma,
+    inLanguage: SITE.lang,
     isPartOf: { '@id': WEB_ID },
     primaryImageOfPage: imagen,
   };
@@ -133,7 +136,7 @@ export function jsonLd(input: SeoInput) {
           serviceType: input.servicio.tipo,
           description: input.description,
           provider: { '@id': ORG_ID },
-          areaServed: site.contacto.zonas.length ? site.contacto.zonas : { '@type': 'Country', name: 'México' },
+          areaServed: COBERTURA.zonas.length ? COBERTURA.zonas : { '@type': 'Country', name: 'México' },
           url,
         });
       }
@@ -149,7 +152,7 @@ export function jsonLd(input: SeoInput) {
           author: { '@type': 'Organization', name: input.articulo.autor },
           publisher: { '@id': ORG_ID },
           mainEntityOfPage: { '@id': `${url}#webpage` },
-          inLanguage: site.idioma,
+          inLanguage: SITE.lang,
           ...(input.articulo.seccion ? { articleSection: input.articulo.seccion } : {}),
         });
       }
@@ -157,6 +160,17 @@ export function jsonLd(input: SeoInput) {
   }
 
   graph.push(pagina);
+  if (input.faq?.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      mainEntity: input.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.pregunta,
+        acceptedAnswer: { '@type': 'Answer', text: stripTags(f.respuesta) },
+      })),
+    });
+  }
   if (input.migas && input.migas.length > 1) graph.push(migasDePan(input.migas));
 
   return { '@context': 'https://schema.org', '@graph': graph };

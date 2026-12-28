@@ -1,0 +1,33 @@
+---
+import type { Pregunta } from '@lib/prosa';
+
+interface Props {
+  items: readonly Pregunta[];
+  titulo: string;
+}
+
+const { items, titulo } = Astro.props;
+---
+
+<h2 class="faq-titulo" id="faq-title">{titulo}</h2>
+{items.map((item) => (
+  <details class="faq-item">
+    <summary>
+      <span data-faq-question>{item.pregunta}</span>
+      <span class="faq-item__icon" aria-hidden="true"></span>
+    </summary>
+    <div class="faq-item__a" data-faq-answer><p set:html={item.respuesta} /></div>
+  </details>
+))}
+
+<style>
+  .faq-titulo { font-size: var(--text-fluid-24-32); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; margin-block-end: 1.25rem; }
+  .faq-item { border-block-end: 1px solid var(--c-border); }
+  .faq-item summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 48px; padding-block: 1rem; font-weight: 600; line-height: 1.4; cursor: pointer; list-style: none; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary:hover { color: var(--c-primary); }
+  .faq-item__icon { flex: none; font-size: 1.4rem; font-weight: 400; line-height: 1; color: var(--c-primary); }
+  .faq-item__icon::before { content: '+'; }
+  .faq-item[open] .faq-item__icon { transform: rotate(45deg); }
+  .faq-item__a { padding-block-end: 1.25rem; max-width: 72ch; line-height: 1.7; color: var(--c-text-muted); }
+</style>

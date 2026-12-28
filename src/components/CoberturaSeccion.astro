@@ -1,0 +1,15 @@
+---
+import SectionHeader from './SectionHeader.astro';
+import { COBERTURA } from '@config/site';
+---
+
+<section class="section" id="cobertura" aria-labelledby="cobertura-title">
+  <div class="container">
+    <SectionHeader badge="Cobertura" title={COBERTURA.title} subtitle={COBERTURA.resumen} id="cobertura-title" />
+    <ul class="reticula">
+      {COBERTURA.sedes.map((s) => (
+        <li class="card"><div class="card__body"><h3>{s.titulo}</h3><p>{s.texto}</p><a class="enlace" href={s.href}>{s.enlace}</a></div></li>
+      ))}
+    </ul>
+  </div>
+</section>

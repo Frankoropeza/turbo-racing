@@ -1,5 +1,5 @@
 ---
-title: Turbo Racing
+title: 'Turbo Racing 1:76'
 linea: carros-rc
 etiqueta: Micro escala Pro
 escala: '1:76'

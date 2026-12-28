@@ -1,47 +1,45 @@
 ---
-import { getCollection, getEntry, render } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Breadcrumbs from '@components/Breadcrumbs.astro';
+import Hero from '@components/Hero.astro';
+import SectionMenu from '@components/SectionMenu.astro';
 import SectionHeader from '@components/SectionHeader.astro';
 import ArticleCard from '@components/ArticleCard.astro';
-import type { Migaja } from '@lib/seo';
+import { parrafos } from '@lib/prosa';
+import { partirTitulo } from '@lib/texto';
 
 const pagina = await getEntry('paginas', 'noticias');
 if (!pagina) throw new Error('Falta src/content/paginas/noticias.md');
-const { Content } = await render(pagina);
-const noticias = (await getCollection('noticias', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.orden - b.data.orden,
-);
-const migas: Migaja[] = [
-  { nombre: 'Inicio', url: '/' },
-  { nombre: 'Noticias', url: '/noticias/' },
-];
+const { title, seoTitle, description, badge = 'Blog' } = pagina.data;
+const [entrada, detalle] = parrafos(pagina);
+const noticias = (await getCollection('noticias', ({ data }) => !data.draft)).sort((a, b) => a.data.orden - b.data.orden);
+const h1 = partirTitulo(title);
 ---
 
 <BaseLayout
   seo={{
-    tipo: 'noticias',
-    title: pagina.data.title,
-    seoTitle: pagina.data.seoTitle,
-    description: pagina.data.description,
-    path: '/noticias/',
-    migas,
+    tipo: 'noticias', title, seoTitle, description, path: '/noticias/',
+    migas: [{ nombre: 'Inicio', url: '/' }, { nombre: 'Noticias', url: '/noticias/' }],
     items: noticias.map((n) => ({ nombre: n.data.title, url: `/noticias/${n.id}/` })),
   }}
 >
-  <Breadcrumbs migas={migas} />
-  <section class="contenedor pt-10 md:pt-16">
-    <SectionHeader badge={pagina.data.badge ?? 'Blog'} title={pagina.data.title} nivel="h1">
-      <Content />
-    </SectionHeader>
-
-    {noticias.length > 0 ? (
-      <h2 class="sr-only">Artículos publicados</h2>
-      <div class="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-        {noticias.map((n) => <ArticleCard noticia={n} />)}
-      </div>
-    ) : (
-      <p class="py-20 text-center text-muted">Todavía no hay noticias publicadas.</p>
-    )}
+  <Hero
+    badge={badge}
+    title={h1.title} accent={h1.accent}
+    subtitle={description}
+    descRight={[entrada, detalle]}
+    ctaPrimary={{ label: 'Carros RC o drones FPV', href: '/noticias/carros-rc-vs-drones-fpv-cual-elegir/' }}
+    ctaSecondary={{ label: 'Drones FPV para empezar', href: '/noticias/que-es-un-dron-fpv-guia-para-empezar/' }}
+  />
+  <SectionMenu />
+  <section class="section" aria-labelledby="articulos-title">
+    <div class="container">
+      <SectionHeader badge="Artículos" title="Guías de radio control y drones" subtitle="Equipo, técnica, regulación y competencia, explicados para quien empieza y para quien ya corre." id="articulos-title" />
+      <ul class="reticula">{noticias.map((n) => <li><ArticleCard noticia={n} /></li>)}</ul>
+    </div>
   </section>
 </BaseLayout>
+
+<style>
+  .reticula > li { display: grid; }
+</style>

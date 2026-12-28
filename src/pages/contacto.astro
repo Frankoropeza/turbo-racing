@@ -1,82 +1,73 @@
 ---
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Breadcrumbs from '@components/Breadcrumbs.astro';
-import SectionHeader from '@components/SectionHeader.astro';
+import Hero from '@components/Hero.astro';
+import SectionMenu from '@components/SectionMenu.astro';
 import ContactForm from '@components/ContactForm.astro';
-import { site, whatsappUrl, redesActivas } from '@config/site';
-import type { Migaja } from '@lib/seo';
+import FaqSection from '@components/FaqSection.astro';
+import { COBERTURA, CONTACT, MESSAGES, SOCIAL, telUrl, waUrl } from '@config/site';
+import { parrafos } from '@lib/prosa';
+import { partirTitulo } from '@lib/texto';
 
 const pagina = await getEntry('paginas', 'contacto');
-if (!pagina) throw new Error('Falta src/content/paginas/contacto.md');
-const { Content } = await render(pagina);
-const c = site.contacto;
-const wa = whatsappUrl();
-const redes = redesActivas();
-const hayCanales = Boolean(wa || c.email || c.telefono || redes.length || c.zonas.length);
-const migas: Migaja[] = [
-  { nombre: 'Inicio', url: '/' },
-  { nombre: 'Contacto', url: '/contacto/' },
-];
+if (!pagina?.data.faq) throw new Error('contacto.md requiere faq');
+const { title, seoTitle, description, badge = 'Contacto', faq } = pagina.data;
+const [entrada, detalle] = parrafos(pagina);
+const wa = waUrl(MESSAGES.general);
+const tel = telUrl();
+const hayCanales = Boolean(wa || tel || CONTACT.email || CONTACT.schedule || SOCIAL.length || COBERTURA.zonas.length);
+const h1 = partirTitulo(title);
 ---
 
-<BaseLayout seo={{ tipo: 'contacto', title: pagina.data.title, seoTitle: pagina.data.seoTitle, description: pagina.data.description, path: '/contacto/', migas }}>
-  <Breadcrumbs migas={migas} />
+<BaseLayout
+  seo={{ tipo: 'contacto', title, seoTitle, description, path: '/contacto/', migas: [{ nombre: 'Inicio', url: '/' }, { nombre: 'Contacto', url: '/contacto/' }], faq: faq.preguntas }}
+  cierre={{ titulo: '¿Todavía estás eligiendo?', texto: 'Compara las gamas de carros y drones o revisa los formatos de evento antes de pedir una propuesta.', boton: { label: 'Catálogo de carros RC', href: '/catalogo/carros-rc/' } }}
+>
+  <Hero badge={badge} title={h1.title} accent={h1.accent} subtitle="Eventos, planes en familia, inscripciones, equipo y refacciones." descRight={[entrada, detalle]} ctaPrimary={null} />
+  <SectionMenu />
 
-  <section class="contenedor pt-10 md:pt-16">
-    <SectionHeader badge={pagina.data.badge ?? 'Contacto'} title={pagina.data.title} nivel="h1">
-      <Content />
-    </SectionHeader>
-
-    <div class="grid gap-12 md:grid-cols-12">
-      <div class={hayCanales ? 'md:col-span-7' : 'md:col-span-8'}>
-        <h2 class="mb-8 text-xl font-medium tracking-tight text-ink">Envía un mensaje</h2>
+  <section class="section">
+    <div class="container contacto">
+      <div>
+        <h2>Solicita tu cotización</h2>
         <ContactForm />
+        {hayCanales && (
+          <Fragment>
+            <h2 class="contacto__canales">Canales directos</h2>
+            <ul class="canales">
+              {wa && <li><a href={wa} rel="nofollow noopener external">Escribir por WhatsApp</a></li>}
+              {tel && <li><a href={tel} rel="nofollow">Llamar al {CONTACT.phone}</a></li>}
+              {CONTACT.email && <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>}
+              {CONTACT.schedule && <li>{CONTACT.schedule}</li>}
+              {COBERTURA.zonas.length > 0 && <li>{COBERTURA.zonas.join(', ')}</li>}
+              {SOCIAL.map((r) => <li><a href={r.href} rel="nofollow noopener external">{r.label}</a></li>)}
+            </ul>
+          </Fragment>
+        )}
       </div>
-
-      {hayCanales && (
-        <aside class="md:col-span-4 md:col-start-9" aria-labelledby="canales">
-          <h2 id="canales" class="mb-6 text-xl font-medium tracking-tight text-ink">Canales directos</h2>
-          <dl class="divide-y divide-line border-y border-line text-sm">
-            {wa && (
-              <div class="flex justify-between gap-4 py-4">
-                <dt class="text-muted">WhatsApp</dt>
-                <dd><a href={wa} target="_blank" rel="noopener noreferrer" class="enlace">Escribir ↗</a></dd>
-              </div>
-            )}
-            {c.telefono && (
-              <div class="flex justify-between gap-4 py-4">
-                <dt class="text-muted">Teléfono</dt>
-                <dd><a href={`tel:${c.telefono.replace(/[^\d+]/g, '')}`} class="enlace">{c.telefono}</a></dd>
-              </div>
-            )}
-            {c.email && (
-              <div class="flex justify-between gap-4 py-4">
-                <dt class="text-muted">Correo</dt>
-                <dd><a href={`mailto:${c.email}`} class="enlace">{c.email}</a></dd>
-              </div>
-            )}
-            {c.zonas.length > 0 && (
-              <div class="flex justify-between gap-4 py-4">
-                <dt class="text-muted">Cobertura</dt>
-                <dd class="text-right text-ink">{c.zonas.join(', ')}</dd>
-              </div>
-            )}
-            {c.horario && (
-              <div class="flex justify-between gap-4 py-4">
-                <dt class="text-muted">Horario</dt>
-                <dd class="text-right text-ink">{c.horario}</dd>
-              </div>
-            )}
-            {redes.map((r) => (
-              <div class="flex justify-between gap-4 py-4">
-                <dt class="text-muted">{r.nombre}</dt>
-                <dd><a href={r.url} target="_blank" rel="noopener noreferrer" class="enlace">Seguir ↗</a></dd>
-              </div>
-            ))}
-          </dl>
-        </aside>
-      )}
+      <aside class="card" aria-labelledby="datos-title">
+        <div class="card__body">
+          <h2 id="datos-title">Datos que definen la propuesta</h2>
+          <ul class="puntos">
+            <li>Tipo de evento, equipo o refacción</li>
+            <li>Fecha</li>
+            <li>Número de personas</li>
+            <li>Ciudad y tipo de terreno</li>
+          </ul>
+        </div>
+      </aside>
     </div>
   </section>
+
+  <FaqSection items={faq.preguntas} titulo={faq.titulo} texto={faq.texto} bg />
 </BaseLayout>
+
+<style>
+  .contacto { display: grid; gap: 2rem; }
+  .contacto > * { min-width: 0; }
+  .contacto h2 { font-size: var(--text-fluid-24-32); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; margin-block-end: 1.25rem; }
+  .contacto .card h2 { font-size: var(--text-fluid-18-20); margin: 0; }
+  .contacto .contacto__canales { margin-block-start: 2.5rem; }
+  .canales li { border-block-end: 1px solid var(--c-border); padding-block: .8rem; }
+  @media (min-width: 64rem) { .contacto { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; } }
+</style>

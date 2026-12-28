@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Seccion } from '@lib/prosa';
+
+interface Props {
+  indice: readonly Seccion[];
+  servicio?: CollectionEntry<'servicios'>;
+  autor: string;
+}
+
+const { indice, servicio, autor } = Astro.props;
+const catalogos = [
+  { label: 'Carros RC por escala', href: '/catalogo/carros-rc/' },
+  { label: 'Drones FPV y profesionales', href: '/catalogo/drones-pro/' },
+];
+---
+
+<aside class="lateral" aria-label="Contenido y servicios relacionados">
+  <nav class="lateral__caja" aria-labelledby="indice-title">
+    <h2 id="indice-title">En este artículo</h2>
+    <ul>{indice.map((s) => <li><a href={`#${s.id}`}>{s.titulo}</a></li>)}</ul>
+  </nav>
+  {servicio && (
+    <div class="lateral__caja lateral__caja--tinta">
+      <h2>{servicio.data.resumen.nombre}</h2>
+      <p>{servicio.data.resumen.texto}</p>
+      <a class="btn btn--accent" href={`/servicios/${servicio.id}/`}>{servicio.data.resumen.enlace}</a>
+    </div>
+  )}
+  <div class="lateral__caja">
+    <h2>Catálogo de equipo</h2>
+    <ul>{catalogos.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>
+    <p class="lateral__autor">Por {autor}</p>
+  </div>
+</aside>
+
+<style>
+  .lateral { display: grid; gap: 1.25rem; align-content: start; min-width: 0; font-size: var(--text-fluid-14-15); }
+  .lateral__caja { border: 1px solid var(--c-border); border-radius: var(--radius-lg); padding: 1.35rem; }
+  .lateral__caja--tinta { background: var(--c-ink); color: var(--c-on-dark-muted); border-color: var(--c-ink); display: grid; gap: .8rem; line-height: 1.65; }
+  .lateral__caja--tinta h2 { color: var(--c-on-dark); }
+  .lateral__caja--tinta a:focus-visible { outline: 3px solid var(--c-on-dark); }
+  .lateral h2 { font-size: var(--text-fluid-16-17); font-weight: 650; }
+  .lateral ul { margin-block-start: .5rem; }
+  .lateral li a { display: block; padding-block: .5rem; line-height: 1.4; }
+  .lateral li + li { border-block-start: 1px solid var(--c-border); }
+  .lateral li a:hover { color: var(--c-primary); text-decoration: underline; text-underline-offset: .2em; }
+  .lateral__autor { margin-block-start: .75rem; color: var(--c-text-muted); }
+</style>

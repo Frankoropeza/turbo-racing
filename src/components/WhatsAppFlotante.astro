@@ -1,17 +1,12 @@
 ---
-import { whatsappUrl } from '@config/site';
+import { MESSAGES, waUrl } from '@config/site';
 
-const url = whatsappUrl();
+const url = waUrl(MESSAGES.general);
 ---
 
-{url && (
-  <a
-    href={url}
-    target="_blank"
-    rel="noopener noreferrer"
-    class="fixed bottom-5 right-5 z-[100] inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink shadow-sm transition-colors hover:border-ink"
-  >
-    <span class="h-2 w-2 rounded-full bg-[#25D366]" aria-hidden="true"></span>
-    WhatsApp
-  </a>
-)}
+{url && <a class="wa" href={url} rel="nofollow noopener external">Escribir por WhatsApp</a>}
+
+<style>
+  .wa { position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 40; display: inline-flex; align-items: center; min-height: 48px; padding: .6rem 1.2rem; border-radius: 50px; background: var(--c-ink); color: var(--c-on-dark); border: 1px solid var(--c-on-dark); font-weight: 600; }
+  @media print { .wa { display: none; } }
+</style>

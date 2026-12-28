@@ -1,46 +1,48 @@
 ---
+import '../styles/tokens.css';
 import '../styles/global.css';
-import { site } from '@config/site';
+import '../styles/typography.css';
+import '../styles/layout.css';
+import '../styles/mobile.css';
+import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import { SITE } from '@config/site';
 import type { SeoInput } from '@lib/seo';
 import SEO from '@components/SEO.astro';
 import Header from '@components/Header.astro';
+import Breadcrumbs from '@components/Breadcrumbs.astro';
 import Footer from '@components/Footer.astro';
 import WhatsAppFlotante from '@components/WhatsAppFlotante.astro';
-import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-import instrument from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
 
 interface Props {
   seo: SeoInput;
+  /** Franja con la que cierra la página. */
+  cierre?: { titulo: string; texto: string; boton: { label: string; href: string } };
 }
 
-const { seo } = Astro.props;
+const { seo, cierre } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={site.idioma} class="scroll-smooth">
+<html lang={SITE.lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content={site.tema} />
-    <meta name="generator" content={Astro.generator} />
-    <meta name="ahrefs-site-verification" content="40cd9b4cc4c260d40efb96782881710bbb25965aa5bbb6d072dee8e4bf18b4f5">
-    <script is:inline src="https://analytics.ahrefs.com/analytics.js" data-key="UMaBXHR8ESpf2MTQ4eW8AA" async></script>
+    <meta name="theme-color" content={SITE.themeColor} />
     <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={instrument} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <SEO seo={seo} />
-    <slot name="head" />
   </head>
-  <body id="top" class="flex min-h-screen flex-col bg-white font-sans text-ink antialiased">
-    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] rounded-full bg-ink px-4 py-2 text-sm font-medium text-white">
-      Saltar al contenido
-    </a>
+  <body>
+    <a href="#contenido" class="skip-link">Contenido principal</a>
     <Header />
-    <main id="contenido" class="flex-1">
+    {seo.migas && seo.migas.length > 1 && (
+      <Breadcrumbs items={seo.migas.slice(1).map((m) => ({ name: m.nombre, href: m.url }))} />
+    )}
+    <main id="contenido">
       <slot />
     </main>
-    <Footer />
+    <Footer cierre={cierre} />
     <WhatsAppFlotante />
   </body>
 </html>

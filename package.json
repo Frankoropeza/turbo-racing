@@ -1,33 +1,41 @@
 {
   "name": "turbo-racing",
   "type": "module",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/escala-fluida.mjs && astro check && astro build && node scripts/check-url-shape.mjs",
+    "postbuild": "node scripts/build-id.mjs && node scripts/sitemap-check.mjs && node scripts/check-dist-content.mjs && node scripts/check-codigo.mjs && node scripts/check-anclas.mjs && node scripts/check-links.mjs && node scripts/check-demo.mjs && node scripts/check-seo.mjs && node scripts/check-seo-titulos.mjs && node scripts/check-politica-editorial.mjs && node scripts/check-faq.mjs && node scripts/check-espacios.mjs && node scripts/check-publicado.mjs && node scripts/check-regresiones.mjs && node scripts/check-articulos.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",
-    "postbuild": "node scripts/build-id.mjs && node scripts/check-anclas.mjs"
+    "check:url-shape": "node scripts/check-url-shape.mjs"
   },
   "dependencies": {
-    "@astrojs/mdx": "^6.0.3",
-    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/geist": "^5.3.0",
-    "@fontsource/instrument-serif": "^5.3.0",
-    "astro": "^6.4.8",
-    "sharp": "^0.34.5"
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@tailwindcss/typography": "^0.5.20",
-    "autoprefixer": "^10.4.21",
-    "postcss": "^8.5.6",
-    "tailwindcss": "^3.4.19",
-    "typescript": "^5.9.3"
+    "@emnapi/runtime": "^2.0.0-beta.3",
+    "@types/node": "^22.10.2",
+    "entities": "^9.0.0",
+    "parse5": "^8.0.0",
+    "sax": "^1.4.1",
+    "ultrahtml": "^1.7.0"
+  },
+  "overrides": {
+    "sharp": "$sharp",
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
   }
 }

@@ -1,0 +1,13 @@
+---
+import SectionHeader from './SectionHeader.astro';
+import { CONTENIDO_PORTADA } from '@config/site';
+
+const { eyebrow, title, body, links } = CONTENIDO_PORTADA;
+---
+
+<section class="section section--bg" id="guia" aria-labelledby="guia-title">
+  <div class="container">
+    <SectionHeader badge={eyebrow} title={title} subtitle={body} id="guia-title" />
+    <ul class="link-list reticula">{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+  </div>
+</section>

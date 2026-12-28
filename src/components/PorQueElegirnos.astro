@@ -1,0 +1,22 @@
+---
+import type { ComponentProps } from 'astro/types';
+import SectionHeader from './SectionHeader.astro';
+
+interface Props {
+  heading: ComponentProps<typeof SectionHeader>;
+  razones: ReadonlyArray<{ titulo: string; texto: string; href: string; enlace: string }>;
+}
+
+const { heading, razones } = Astro.props;
+---
+
+<section class="section" id="razones" aria-labelledby="razones-title">
+  <div class="container">
+    <SectionHeader {...heading} id="razones-title" />
+    <ul class="reticula">
+      {razones.map((r) => (
+        <li class="card"><div class="card__body"><h3>{r.titulo}</h3><p>{r.texto}</p><a class="enlace" href={r.href}>{r.enlace}</a></div></li>
+      ))}
+    </ul>
+  </div>
+</section>

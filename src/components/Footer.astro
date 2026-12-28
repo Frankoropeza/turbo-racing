@@ -1,59 +1,111 @@
 ---
-import { site, redesActivas } from '@config/site';
+import { COBERTURA, CONTACT, LEGAL, MESSAGES, NAV, QUOTE, SITE, SOCIAL, telUrl, waUrl } from '@config/site';
 
+interface Props {
+  cierre?: { titulo: string; texto: string; boton: { label: string; href: string } };
+}
+
+const {
+  cierre = {
+    titulo: '¿Tienes un evento en mente?',
+    texto: 'Comparte la fecha, el número de personas y la ciudad para preparar una propuesta a la medida.',
+    boton: QUOTE,
+  },
+} = Astro.props;
+const wa = waUrl(MESSAGES.general);
+const tel = telUrl();
+const servicios = NAV.filter((n) => n.href.startsWith('/servicios/'));
+const grupos = NAV.filter((n) => n.children);
+const hayCanal = Boolean(tel || wa || CONTACT.email || CONTACT.schedule || SOCIAL.length);
 const year = new Date().getFullYear();
-const redes = redesActivas();
-const zonas = site.contacto.zonas;
-const servicios = site.nav.filter((n) => n.href.startsWith('/servicios/'));
-const catalogo = site.nav.filter((n) => n.href.startsWith('/catalogo/'));
-const link = 'text-sm text-muted transition-colors hover:text-ink';
 ---
 
-<footer class="mt-24 border-t border-line">
-  <div class="contenedor grid gap-12 py-16 md:grid-cols-12">
-    <div class="md:col-span-5">
-      <a href="/" class="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-ink">
-        <span class="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true"></span>
-        Turbo Racing
-      </a>
-      <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted">{site.descripcion}</p>
+<footer class="ft">
+  <section class="footer__cta" aria-labelledby="footer__cta-title">
+    <div class="container ft__band">
+      <div>
+        <h2 id="footer__cta-title">{cierre.titulo}</h2>
+        <p>{cierre.texto}</p>
+      </div>
+      <div class="ft__actions">
+        <a class="btn btn--ink" href={cierre.boton.href}>{cierre.boton.label}</a>
+        {wa && <a class="ft__wa" href={wa} rel="nofollow noopener external">Escribir por WhatsApp</a>}
+      </div>
     </div>
-
-    <div class="md:col-span-2">
-      <h2 class="etiqueta mb-4">Servicios</h2>
-      <ul class="space-y-2.5">
-        {servicios.map((n) => <li><a href={n.href} class={link}>{n.label}</a></li>)}
-      </ul>
+  </section>
+  <div class="container ft__body">
+    <div class="ft__brand">
+      <p class="ft__name">{SITE.name}</p>
+      <p>{SITE.description}</p>
     </div>
-
-    <div class="md:col-span-2">
-      <h2 class="etiqueta mb-4">Catálogo</h2>
-      <ul class="space-y-2.5">
-        {catalogo.map((n) => <li><a href={n.href} class={link}>{n.label}</a></li>)}
-        <li><a href="/noticias/" class={link}>Noticias</a></li>
-      </ul>
-    </div>
-
-    <div class="md:col-span-3">
-      <h2 class="etiqueta mb-4">{zonas.length > 0 ? 'Cobertura' : 'Contacto'}</h2>
-      <ul class="space-y-2.5 text-sm text-muted">
-        {zonas.map((z) => <li>{z}</li>)}
-        {site.contacto.horario && <li>{site.contacto.horario}</li>}
-        <li><a href="/contacto/" class={link}>Solicitar cotización →</a></li>
-        {redes.map((r) => (
-          <li><a href={r.url} target="_blank" rel="noopener noreferrer" class={link}>{r.nombre} ↗</a></li>
-        ))}
-      </ul>
+    <nav class="ft__groups" aria-label="Directorio del sitio">
+      <details>
+        <summary>Servicios</summary>
+        <ul>{servicios.map((n) => <li><a href={n.href}>{n.strip}</a></li>)}</ul>
+      </details>
+      {grupos.map((g) => (
+        <details>
+          <summary>{g.label}</summary>
+          <ul>
+            <li><a href={g.href}>{g.label}</a></li>
+            {g.children?.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+          </ul>
+        </details>
+      ))}
+    </nav>
+    <section class="ft__lista">
+      <h3>Cobertura</h3>
+      <p>{COBERTURA.resumen}</p>
+      {COBERTURA.zonas.length > 0 && <ul>{COBERTURA.zonas.map((z) => <li>{z}</li>)}</ul>}
+    </section>
+    <div class="ft__lista">
+      <h3>Contacto</h3>
+      <a href="/contacto/">Contacto y cotizaciones</a>
+      {hayCanal && (
+        <Fragment>
+          {tel && <a href={tel} rel="nofollow">{CONTACT.phone}</a>}
+          {CONTACT.email && <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>}
+          {CONTACT.schedule && <p>{CONTACT.schedule}</p>}
+          {SOCIAL.length > 0 && (
+            <ul aria-label="Redes sociales">
+              {SOCIAL.map((r) => <li><a href={r.href} rel="nofollow noopener external">{r.label}</a></li>)}
+            </ul>
+          )}
+        </Fragment>
+      )}
     </div>
   </div>
-
-  <div class="contenedor">
-   <div class="flex flex-col gap-3 border-t border-line py-6 text-xs text-muted md:flex-row md:items-center md:justify-between">
-    <p>&copy; {year} {site.nombreLegal}. Todos los derechos reservados.</p>
-    <div class="flex gap-6">
-      <a href="/aviso-de-privacidad/" class="hover:text-ink">Aviso de privacidad</a>
-      <a href="#top" class="hover:text-ink">↑ Volver arriba</a>
+  <div class="ft__legal">
+    <div class="container ft__band">
+      <p>© {year} {SITE.legalName}. Todos los derechos reservados.</p>
+      <nav aria-label="Información legal">{LEGAL.map((link) => <a href={link.href}>{link.label}</a>)}</nav>
     </div>
-   </div>
   </div>
 </footer>
+
+<style>
+  .ft { background: var(--c-ink); color: var(--c-on-dark-muted); }
+  .footer__cta { background: var(--c-accent); color: var(--c-ink); padding-block: var(--space-fluid-56-88); }
+  .footer__cta h2 { font-size: var(--text-fluid-30-40); font-weight: 600; line-height: 1.15; letter-spacing: -.03em; margin-block-end: .5rem; }
+  .ft__band, .ft__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .ft__band { justify-content: space-between; }
+  .ft__band > div:first-child { flex: 1 1 28rem; max-width: 65ch; }
+  .ft__wa { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+  .ft a:not(.btn):hover { text-decoration: underline; text-underline-offset: .2em; }
+  .ft__body :is(a, summary):focus-visible, .ft__legal a:focus-visible { outline: 3px solid var(--c-on-dark); outline-offset: 3px; }
+  .footer__cta a:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 3px; }
+  .ft__body { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem var(--space-fluid-20-32); padding-block: var(--space-fluid-56-88); font-size: var(--text-fluid-14-15); line-height: 1.65; }
+  .ft__name { font-size: var(--text-fluid-20-24); font-weight: 700; letter-spacing: -.02em; color: var(--c-on-dark); margin-block-end: .6rem; }
+  .ft h3 { font-size: 1rem; color: var(--c-on-dark); }
+  .ft__lista > * + * { margin-block-start: .6rem; }
+  .ft__lista a { display: block; width: fit-content; max-width: 100%; padding-block: .3rem; overflow-wrap: anywhere; }
+  .ft__groups details { border-block-end: 1px solid var(--c-ink-line); }
+  .ft__groups summary { padding: .75rem 0; font-weight: 650; color: var(--c-on-dark); cursor: pointer; }
+  .ft__groups ul { padding: 0 1rem 1rem; }
+  .ft__groups li a { display: block; padding: .4rem 0; }
+  .ft__legal { border-block-start: 1px solid var(--c-ink-line); padding-block: 1.25rem; font-size: .875rem; }
+  .ft__legal a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (48rem < width <= 65rem) { .ft__body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 48rem) { .ft__body { grid-template-columns: minmax(0, 1fr); } }
+  @media print { .ft { display: none; } }
+</style>

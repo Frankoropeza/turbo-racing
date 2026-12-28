@@ -1,5 +1,6 @@
 ---
-import { site } from '@config/site';
+import { SITE } from '@config/site';
+import { serializeJsonLd } from '@lib/jsonld';
 import { jsonLd, tituloCompleto, urlAbsoluta, type SeoInput } from '@lib/seo';
 import { sinAcento } from '@lib/texto';
 
@@ -10,19 +11,21 @@ interface Props {
 const { seo } = Astro.props;
 const titulo = tituloCompleto(seo.title, seo.seoTitle);
 const canonical = urlAbsoluta(seo.path);
-const imagen = urlAbsoluta(seo.image ?? site.ogImage);
+const imagen = urlAbsoluta(seo.image ?? SITE.ogImage);
 const esArticulo = seo.tipo === 'articulo' && seo.articulo;
-const schema = JSON.stringify(jsonLd(seo));
+const schema = serializeJsonLd(jsonLd(seo));
 ---
 
 <title>{titulo}</title>
 <meta name="description" content={seo.description} />
-<link rel="canonical" href={canonical} />
-{seo.noindex && <meta name="robots" content="noindex, follow" />}
+{seo.noindex
+  ? <meta name="robots" content="noindex, follow" />
+  : <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />}
+{!seo.noindex && <link rel="canonical" href={canonical} />}
 
 <meta property="og:type" content={esArticulo ? 'article' : 'website'} />
-<meta property="og:site_name" content={site.nombre} />
-<meta property="og:locale" content={site.locale} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
 <meta property="og:url" content={canonical} />
 <meta property="og:title" content={titulo} />
 <meta property="og:description" content={seo.description} />

@@ -1,25 +1,30 @@
 ---
-import type { Migaja } from '@lib/seo';
-import { sinAcento } from '@lib/texto';
-
+// Los datos estructurados de esta ruta los emite BaseLayout junto con los demás.
 interface Props {
-  migas: Migaja[];
+  items: ReadonlyArray<{ name: string; href: string }>;
 }
 
-const { migas } = Astro.props;
+const migas = [{ name: 'Inicio', href: '/' }, ...Astro.props.items];
 ---
 
-<nav aria-label="Ruta de navegación" class="contenedor pt-8">
-  <ol class="flex flex-wrap items-center gap-2 text-xs text-muted">
-    {migas.map((m, i) => (
-      <li class="flex items-center gap-2">
-        {i > 0 && <span aria-hidden="true">/</span>}
-        {i < migas.length - 1 ? (
-          <a href={m.url} class="hover:text-ink">{sinAcento(m.nombre)}</a>
-        ) : (
-          <span aria-current="page" class="text-ink">{sinAcento(m.nombre)}</span>
-        )}
+<nav class="migas" aria-label="Migas de pan">
+  <ol class="container migas__lista">
+    {migas.map((item, i) => (
+      <li>
+        {i < migas.length - 1
+          ? <a href={item.href}>{item.name}</a>
+          : <span aria-current="page">{item.name}</span>}
       </li>
     ))}
   </ol>
 </nav>
+
+<style>
+  .migas { background: var(--c-bg); border-block-end: 1px solid var(--c-border); font-size: .875rem; color: var(--c-text-muted); }
+  .migas__lista { display: flex; flex-wrap: wrap; align-items: center; padding-block: .4rem; }
+  .migas li { display: flex; align-items: center; min-width: 0; }
+  .migas li + li::before { content: '/'; margin-inline: .6rem; }
+  .migas a { padding-block: .35rem; }
+  .migas a:hover { color: var(--c-primary); text-decoration: underline; }
+  .migas [aria-current] { font-weight: 600; color: var(--c-text); }
+</style>

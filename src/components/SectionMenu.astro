@@ -1,0 +1,60 @@
+---
+import { NAV, QUOTE } from '@config/site';
+
+export interface MenuItem {
+  label: string;
+  href: string;
+  sub?: string;
+}
+
+interface Props {
+  /** Enlaces propios de la página. Sin ellos se muestran las secciones del sitio. */
+  items?: readonly MenuItem[];
+  /** Nombre del bloque para lectores de pantalla. */
+  label?: string;
+}
+
+const { items, label = 'Acceso rápido a secciones' } = Astro.props;
+const aqui = Astro.url.pathname;
+const cells: readonly MenuItem[] = (items ?? NAV.filter((n) => n.strip).map((n) => ({ label: n.label, href: n.href, sub: n.strip }))).filter((c) => c.href !== aqui);
+
+---
+
+<nav class="nav-rapida" aria-label={label}>
+  <div class="nav-rapida__inner">
+    {cells.map((item) => (
+      <a href={item.href} class="secbtn">
+        <span class="secbtn__top">
+          <span>{item.label}</span>
+        </span>
+        {item.sub && <span class="secbtn__sub">{item.sub}</span>}
+      </a>
+    ))}
+    {aqui !== QUOTE.href && (
+      <a href={QUOTE.href} class="secbtn secbtn--cta">
+        <span class="secbtn__top">{QUOTE.label}</span>
+        <span class="secbtn__sub">Fecha, personas y ciudad</span>
+      </a>
+    )}
+  </div>
+</nav>
+
+<style>
+  .nav-rapida { background: var(--c-bg-alt); color: var(--c-text); border-block: 1px solid var(--c-border); }
+  .nav-rapida__inner { max-width: calc(var(--container) + 2 * var(--container-px)); margin-inline: auto; padding-inline: var(--container-px); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .secbtn { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: .25rem; min-height: 60px; padding: .9rem; border-inline-start: 1px solid var(--c-border); }
+  .secbtn:last-child { border-inline-end: 1px solid var(--c-border); }
+  .secbtn__top { min-width: 0; display: flex; align-items: center; gap: .5rem; font-weight: 700; line-height: 1.3; }
+  .secbtn__top > span { min-width: 0; }
+  .secbtn__sub { font-size: var(--text-fluid-14-15); line-height: 1.35; }
+  .secbtn:hover .secbtn__top { text-decoration: underline; }
+  .secbtn:focus-visible { outline-offset: -3px; }
+  .secbtn--cta { color: var(--c-ink); background: var(--c-accent); }
+  .secbtn--cta:focus-visible { outline: 3px solid var(--c-ink); }
+  @media (max-width: 60rem) {
+    .nav-rapida__inner { grid-auto-flow: row; grid-template-columns: 1fr 1fr; padding-inline: 0; }
+    .secbtn { border-block-end: 1px solid var(--c-border); padding-inline: var(--container-px) .75rem; }
+    .secbtn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media print { .nav-rapida { display: none; } }
+</style>

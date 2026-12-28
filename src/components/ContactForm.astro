@@ -1,5 +1,5 @@
 ---
-import { site, hayCanalDeContacto } from '@config/site';
+import { CONTACT as c } from '@config/site';
 
 const servicios = [
   { valor: 'corporativo', etiqueta: 'Evento corporativo (B2B)' },
@@ -9,17 +9,13 @@ const servicios = [
   { valor: 'soporte', etiqueta: 'Soporte técnico y refacciones' },
 ];
 
-const c = site.contacto;
 const modo = c.formEndpoint ? 'endpoint' : c.whatsapp ? 'whatsapp' : c.email ? 'email' : 'ninguno';
-const campo =
-  'w-full rounded-lg border border-line bg-white px-4 py-3 text-ink placeholder:text-muted/70 transition-colors focus:border-ink focus:outline-none';
-const etiqueta = 'mb-2 block text-sm font-medium text-ink';
 ---
 
-{hayCanalDeContacto() && modo !== 'ninguno' ? (
+{modo !== 'ninguno' ? (
   <form
     id="form-contacto"
-    class="space-y-6"
+    class="form"
     method="post"
     action={c.formEndpoint || undefined}
     data-modo={modo}
@@ -27,45 +23,43 @@ const etiqueta = 'mb-2 block text-sm font-medium text-ink';
     data-whatsapp={c.whatsapp.replace(/\D/g, '')}
     data-email={c.email}
   >
-    <div class="grid md:grid-cols-2 gap-6">
+    <div class="form__fila">
       <div>
-        <label for="cf-nombre" class={etiqueta}>Nombre completo</label>
-        <input id="cf-nombre" name="nombre" type="text" autocomplete="name" required class={campo} />
+        <label for="cf-nombre">Nombre completo</label>
+        <input id="cf-nombre" name="nombre" type="text" autocomplete="name" required />
       </div>
       <div>
-        <label for="cf-correo" class={etiqueta}>Correo electrónico</label>
-        <input id="cf-correo" name="correo" type="email" autocomplete="email" required class={campo} />
+        <label for="cf-correo">Correo electrónico</label>
+        <input id="cf-correo" name="correo" type="email" autocomplete="email" required />
       </div>
     </div>
-    <div class="grid md:grid-cols-2 gap-6">
+    <div class="form__fila">
       <div>
-        <label for="cf-telefono" class={etiqueta}>Teléfono o WhatsApp (opcional)</label>
-        <input id="cf-telefono" name="telefono" type="tel" autocomplete="tel" class={campo} />
+        <label for="cf-telefono">Teléfono o WhatsApp (opcional)</label>
+        <input id="cf-telefono" name="telefono" type="tel" autocomplete="tel" />
       </div>
       <div>
-        <label for="cf-servicio" class={etiqueta}>Servicio de interés</label>
-        <select id="cf-servicio" name="servicio" class={campo}>
+        <label for="cf-servicio">Servicio de interés</label>
+        <select id="cf-servicio" name="servicio">
           {servicios.map((s) => <option value={s.valor}>{s.etiqueta}</option>)}
         </select>
       </div>
     </div>
     <div>
-      <label for="cf-mensaje" class={etiqueta}>Mensaje</label>
-      <textarea id="cf-mensaje" name="mensaje" rows="5" required class={`${campo} resize-none`} placeholder="Cuéntanos sobre tu evento: fecha, número de personas y ciudad."></textarea>
+      <label for="cf-mensaje">Mensaje</label>
+      <textarea id="cf-mensaje" name="mensaje" rows="5" required placeholder="Cuéntanos sobre tu evento: fecha, número de personas y ciudad."></textarea>
     </div>
-    <div class="flex items-start gap-3">
-      <input id="cf-privacidad" name="privacidad" type="checkbox" required class="mt-0.5 h-4 w-4 shrink-0 accent-ink" />
-      <label for="cf-privacidad" class="text-sm text-muted">
-        Acepto el <a href="/aviso-de-privacidad/" class="text-ink underline underline-offset-4">aviso de privacidad</a>.
+    <div class="form__acepto">
+      <input id="cf-privacidad" name="privacidad" type="checkbox" required />
+      <label for="cf-privacidad">
+        Acepto el <a href="/aviso-de-privacidad/">aviso de privacidad</a>.
       </label>
     </div>
-    <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-700">
-      Solicitar información <span aria-hidden="true">→</span>
-    </button>
-    <p id="cf-estado" class="min-h-[1.25rem] text-sm text-muted" role="status" aria-live="polite"></p>
+    <button type="submit" class="btn btn--ink">Solicitar información</button>
+    <p id="cf-estado" role="status" aria-live="polite"></p>
   </form>
 ) : (
-  <div class="rounded-xl border border-line bg-paper p-8 leading-relaxed text-muted">
+  <div class="form__aviso">
     <p>Estamos habilitando nuestros canales de atención. Muy pronto podrás solicitar tu cotización desde esta página.</p>
   </div>
 )}
@@ -117,3 +111,18 @@ const etiqueta = 'mb-2 block text-sm font-medium text-ink';
     });
   }
 </script>
+
+<style>
+  .form { display: grid; gap: 1.25rem; }
+  .form__fila { display: grid; gap: 1.25rem; }
+  @media (min-width: 40rem) { .form__fila { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .form label { display: block; font-weight: 600; font-size: var(--text-fluid-14-15); margin-block-end: .4rem; }
+  .form :is(input:not([type='checkbox']), select, textarea) { width: 100%; min-height: 48px; padding: .7rem .9rem; border: 1px solid #767676; border-radius: var(--radius-sm); background: var(--c-bg); color: var(--c-text); }
+  .form textarea { field-sizing: content; min-height: 8rem; resize: vertical; }
+  .form__acepto { display: flex; align-items: center; gap: .75rem; }
+  .form__acepto input { flex: none; width: 1.5rem; height: 1.5rem; min-height: 0; accent-color: var(--c-primary); }
+  .form__acepto label { margin: 0; font-weight: 400; }
+  .form__acepto a { text-decoration: underline; }
+  .form .btn { justify-self: start; }
+  .form__aviso { border: 1px solid var(--c-border); border-inline-start: 4px solid var(--c-accent); border-radius: var(--radius-sm); background: var(--c-bg-alt); padding: 1.5rem; line-height: 1.7; }
+</style>

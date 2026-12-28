@@ -1,0 +1,15 @@
+/* Ajustes de pantalla chica. Se importa al final. */
+html, body { max-width: 100%; }
+img, svg, video { max-width: 100%; }
+.container, main, section, footer, header { min-width: 0; }
+h1, h2, h3 { overflow-wrap: break-word; }
+
+@media (max-width: 40rem) {
+  input, select, textarea { font-size: 16px; min-height: 48px; }
+  textarea { min-height: 96px; }
+  .hero__ctas .btn { width: 100%; }
+}
+
+@media (max-width: 48rem) {
+  .btn, button[type="submit"] { min-height: 44px; }
+}

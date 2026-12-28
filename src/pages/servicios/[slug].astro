@@ -1,13 +1,14 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Breadcrumbs from '@components/Breadcrumbs.astro';
-import PageHero from '@components/PageHero.astro';
+import Hero from '@components/Hero.astro';
+import SectionMenu from '@components/SectionMenu.astro';
 import SectionHeader from '@components/SectionHeader.astro';
-import CtaFinal from '@components/CtaFinal.astro';
-import type { Migaja } from '@lib/seo';
-import { conAcento, numero } from '@lib/texto';
+import ArticleCard from '@components/ArticleCard.astro';
+import FaqSection from '@components/FaqSection.astro';
+import { parrafos } from '@lib/prosa';
+import { partirTitulo, sinAcento } from '@lib/texto';
 
 export async function getStaticPaths() {
   const servicios = await getCollection('servicios');
@@ -20,13 +21,15 @@ interface Props {
 
 const { servicio } = Astro.props;
 const d = servicio.data;
-const { Content } = await render(servicio);
 const path = `/servicios/${servicio.id}/`;
-const migas: Migaja[] = [
-  { nombre: 'Inicio', url: '/' },
-  { nombre: d.resumen.nombre, url: path },
-];
+const [entrada, detalle] = parrafos(servicio);
+const [principal, secundario] = d.hero.botones;
+const foto = d.bloqueImagen ?? { imagen: d.hero.imagen, alt: d.hero.alt, titulo: '' };
 const otros = (await getCollection('servicios')).filter((s) => s.id !== servicio.id).sort((a, b) => a.data.orden - b.data.orden);
+const noticias = (await getCollection('noticias', ({ data }) => !data.draft && data.servicio?.id === servicio.id))
+  .sort((a, b) => a.data.orden - b.data.orden)
+  .slice(0, 3);
+const h1 = partirTitulo(d.hero.titulo);
 ---
 
 <BaseLayout
@@ -37,58 +40,60 @@ const otros = (await getCollection('servicios')).filter((s) => s.id !== servicio
     description: d.description,
     path,
     image: d.hero.imagen.src,
-    migas,
+    migas: [{ nombre: 'Inicio', url: '/' }, { nombre: d.resumen.nombre, url: path }],
     servicio: { nombre: d.resumen.nombre, tipo: d.seoTitle },
+    faq: d.faq.preguntas,
   }}
+  cierre={{ ...d.cta, titulo: sinAcento(d.cta.titulo) }}
 >
-  <Breadcrumbs migas={migas} />
-  <PageHero {...d.hero} />
+  <Hero badge={d.hero.badge} title={h1.title} accent={h1.accent} subtitle={d.hero.texto} descRight={[entrada, detalle]} ctaPrimary={principal} ctaSecondary={secundario} />
+  <SectionMenu />
 
-  <section class="contenedor mt-24 md:mt-32">
-    <SectionHeader badge={d.seccion.badge} title={d.seccion.title} slogan={d.seccion.slogan} numero="01">
-      <Content />
-    </SectionHeader>
-
-    <ol class="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-      {d.caracteristicas.map((f, i) => (
-        <li class="bg-white p-8">
-          <span class="text-xs text-muted">{numero(i + 1)}</span>
-          <h3 class="mt-6 text-lg font-medium tracking-tight text-ink">{f.title}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-muted">{f.description}</p>
-        </li>
-      ))}
-    </ol>
+  <section class="section" aria-labelledby="incluye-title">
+    <div class="container">
+      <SectionHeader badge={d.seccion.badge} title={sinAcento(d.seccion.title)} subtitle={d.resumen.texto} id="incluye-title" />
+      <div class="incluye">
+        <figure>
+          <div class="foto"><Image src={foto.imagen} alt={foto.alt} widths={[480, 768, 1024]} sizes="(min-width: 64rem) 45vw, 100vw" loading="eager" fetchpriority="high" /></div>
+          {foto.titulo && <figcaption>{sinAcento(foto.titulo)}</figcaption>}
+        </figure>
+        <ul class="incluye__lista">
+          {d.caracteristicas.map((f) => <li><h3>{f.title}</h3><p>{f.description}</p></li>)}
+        </ul>
+      </div>
+    </div>
   </section>
 
-  {d.bloqueImagen && (
-    <section class="contenedor mt-24 md:mt-32">
-      <figure>
-        <div class="overflow-hidden rounded-2xl bg-paper">
-          <Image src={d.bloqueImagen.imagen} alt={d.bloqueImagen.alt} widths={[640, 1024, 1440, 1920]} sizes="100vw" class="aspect-[4/3] max-h-[75vh] w-full object-cover md:aspect-[21/9]" />
-        </div>
-        <figcaption class="mt-6 max-w-3xl text-2xl font-medium leading-snug tracking-tight text-ink md:text-4xl" set:html={conAcento(d.bloqueImagen.titulo)} />
-      </figure>
-    </section>
-  )}
-
-  <section class="contenedor mt-24 md:mt-32">
-    <div class="border-t border-line pt-8">
-      <p class="etiqueta mb-6">Otros servicios</p>
-      <ul class="grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-2">
+  <section class="section section--bg" aria-labelledby="otros-title">
+    <div class="container">
+      <SectionHeader badge="Servicios" title="Otras experiencias de radio control" subtitle="Cada línea tiene su propio formato: empresas, familias o pilotos de competencia." id="otros-title" />
+      <ul class="reticula">
         {otros.map((o) => (
-          <li class="bg-white">
-            <a href={`/servicios/${o.id}/`} class="group flex h-full items-center justify-between gap-6 p-8 transition-colors hover:bg-paper">
-              <span>
-                <span class="block text-lg font-medium text-ink">{o.data.resumen.nombre}</span>
-                <span class="mt-1 block text-sm text-muted">{o.data.resumen.texto}</span>
-              </span>
-              <span aria-hidden="true" class="text-muted transition-transform group-hover:translate-x-1 group-hover:text-ink">→</span>
-            </a>
-          </li>
+          <li class="card"><div class="card__body"><h3>{o.data.resumen.nombre}</h3><p>{o.data.resumen.texto}</p><a class="enlace" href={`/servicios/${o.id}/`}>{o.data.resumen.enlace}</a></div></li>
         ))}
       </ul>
     </div>
   </section>
 
-  <CtaFinal {...d.cta} />
+  <section class="section" aria-labelledby="guias-title">
+    <div class="container">
+      <SectionHeader badge="Guías" title="Lecturas para preparar la actividad" subtitle="Regulación, equipo y seguridad, explicados antes de elegir formato." id="guias-title" />
+      <ul class="reticula">{noticias.map((n) => <li class="celda"><ArticleCard noticia={n} /></li>)}</ul>
+    </div>
+  </section>
+
+  <FaqSection items={d.faq.preguntas} titulo={d.faq.titulo} texto={d.faq.texto} bg />
 </BaseLayout>
+
+<style>
+  .celda { display: grid; }
+  .incluye { display: grid; gap: 2rem; }
+  .incluye .foto img { aspect-ratio: 4 / 3; }
+  .incluye figcaption { margin-block-start: .75rem; font-weight: 600; }
+  .incluye__lista { display: grid; align-content: start; min-width: 0; }
+  .incluye__lista li { border-block-end: 1px solid var(--c-border); padding-block: 1.25rem; }
+  .incluye__lista li:first-child { padding-block-start: 0; }
+  .incluye__lista h3 { font-size: var(--text-fluid-18-20); font-weight: 600; margin-block-end: .35rem; }
+  .incluye__lista p { color: var(--c-text-muted); line-height: 1.7; }
+  @media (min-width: 64rem) { .incluye { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; } }
+</style>

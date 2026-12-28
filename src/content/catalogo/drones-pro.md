@@ -10,7 +10,7 @@ encabezado:
 aviso:
   titulo: Compromiso con la normativa AFAC
   texto: Te asesoramos en el registro y el cumplimiento de la NOM-107-SCT3-2019 para operar sin contratiempos en territorio mexicano.
-  enlace: { label: Consultar la AFAC, href: 'https://www.gob.mx/afac' }
+  enlace: { label: Agencia Federal de Aviación Civil, href: 'https://www.gob.mx/afac' }
 bloque:
   variante: imagen
   badge: Soluciones B2B
@@ -24,7 +24,27 @@ bloque:
 cta:
   titulo: ¿Buscas una toma *imposible*?
   texto: Nuestra división de cinewhoop vuela donde otros no se atreven, desde tomas de precisión en interiores hasta exteriores extremos.
-  boton: { label: Hablar con un especialista, href: '/contacto/?servicio=catalogo' }
+  boton: { label: Cotizar drones profesionales, href: '/contacto/?servicio=catalogo' }
+faq:
+  titulo: "Preguntas sobre drones FPV, de cine e industriales"
+  texto: "Registro, tiempos de vuelo y qué equipo corresponde a cada trabajo."
+  preguntas:
+    - pregunta: "¿Qué drones deben registrarse en México?"
+      respuesta: "Los que pesan más de 250 g. Los de menos de 250 g para uso recreativo no requieren registro, aunque sí respetan las reglas de operación de la NOM-107."
+    - pregunta: "¿En qué se distingue un dron FPV de uno de cámara?"
+      respuesta: "El FPV se pilotea en primera persona con goggles y casi siempre en modo manual. El de cámara se estabiliza solo y mantiene su posición para grabar con suavidad."
+    - pregunta: "¿Para qué se usa un cinewhoop?"
+      respuesta: "Para tomas en espacios reducidos y en interiores. Sus hélices van protegidas por ductos."
+    - pregunta: "¿Cuánto tiempo vuela un dron con una batería?"
+      respuesta: "Depende del equipo: un FPV de 5 pulgadas vuela de 3 a 8 minutos, uno de menos de 250 g llega a 30 y los de largo alcance del catálogo superan los 45."
+    - pregunta: "¿Qué incluye el servicio Enterprise?"
+      respuesta: "Capacitación de pilotos, gestión de permisos y mantenimiento preventivo de la flota."
+    - pregunta: "¿En qué trabajos se usan los drones industriales?"
+      respuesta: "En inspección de infraestructura, agricultura de precisión, seguridad perimetral y mapeo fotogramétrico, con sensores térmicos y zoom óptico."
+    - pregunta: "¿Dan asesoría sobre la normativa de drones?"
+      respuesta: "Sí. Te orientamos en el registro ante la AFAC y en el cumplimiento de la NOM-107-SCT3-2019."
+    - pregunta: "¿El primer dron FPV conviene comprarlo listo o armarlo?"
+      respuesta: "Listo para volar, si quieres empezar pronto. El segundo es buena ocasión para armarlo y aprender a darle mantenimiento."
 ---
 Llevamos la perspectiva aérea a nuevas alturas. Nuestra selección de drones está pensada para el máximo rendimiento en racing, cine e inspección técnica.
 

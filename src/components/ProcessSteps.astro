@@ -1,0 +1,24 @@
+---
+import SectionHeader from './SectionHeader.astro';
+import { PROCESO } from '@config/site';
+---
+
+<section class="section section--bg" id="proceso" aria-labelledby="proceso-title">
+  <div class="container">
+    <SectionHeader
+      badge="Cómo trabajamos"
+      title="Del primer dato a la pista montada"
+      subtitle="Tú defines la fecha, el grupo y la sede. Nosotros llevamos el equipo, montamos la pista y damos soporte técnico."
+      id="proceso-title"
+    />
+    <ol class="reticula">
+      {PROCESO.map((p) => <li class="paso"><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .paso { border-block-start: 2px solid var(--c-accent); padding-block: 1rem; }
+  .paso h3 { font-size: var(--text-fluid-18-20); font-weight: 600; margin-block-end: .4rem; }
+  .paso p { font-size: var(--text-fluid-14-15); line-height: 1.7; color: var(--c-text-muted); }
+</style>

@@ -1,6 +1,5 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 // Redirecciones de URLs heredadas.
@@ -23,15 +22,15 @@ const redirects = {
 export default defineConfig({
   site: 'https://turbo-racing.mx',
   trailingSlash: 'ignore',
-  build: { format: 'directory' },
+  build: { format: 'directory', inlineStylesheets: 'never' },
   redirects,
   integrations: [
-    mdx(),
     sitemap({
       filter: (page) => !page.includes('/404'),
     }),
   ],
-  markdown: {
-    shikiConfig: { theme: 'github-dark' },
+  vite: {
+    // Sin código en línea: todo el JS sale como archivo.
+    build: { assetsInlineLimit: (file) => (file.endsWith('.js') ? false : undefined) },
   },
 });

@@ -87,6 +87,24 @@ Sobre esa base, cualquier actividad seria debería incluir:
 
 Depende del grupo. Una **carrera de relevos por equipos**, en la que cada integrante pilotea un tramo, funciona muy bien para trabajar comunicación y coordinación. Los **retos de precisión** —aterrizar en una zona marcada, atravesar compuertas, mover un objeto ligero— son ideales para grupos que prefieren concentración a velocidad. Y cuando el grupo es grande o muy diverso, un **formato mixto** con simuladores FPV, carros RC y drones con hélices protegidas permite que participe todo el mundo, tenga o no experiencia previa.
 
+## Preguntas frecuentes sobre drones en eventos corporativos
+
+### ¿Un vuelo en un evento de empresa cuenta como recreativo?
+
+No. Normalmente cae en uso privado no comercial o comercial, según quién opera y con qué fin, y eso cambia los requisitos.
+
+### ¿Qué seguro debe tener el proveedor de drones?
+
+Una póliza de responsabilidad civil por daños a terceros. Pide copia vigente y revisa la suma asegurada.
+
+### ¿Se puede volar un dron sobre los invitados?
+
+No se vuela sobre personas que no participan en la operación, salvo equipos de 250 g o menos. Por eso la zona de vuelo se separa del público.
+
+### ¿Quién debe poder detener la actividad?
+
+Un coordinador de seguridad, en cualquier momento.
+
 ## Organiza tu evento con nosotros
 
 En [Turbo Corporate](/servicios/corporativo/) diseñamos dinámicas de team building con drones y radio control, con logística integral, zonas de seguridad y contenido audiovisual del evento. Cuéntanos qué tienes en mente desde nuestra [página de contacto](/contacto/?servicio=corporativo) y te enviamos una propuesta a la medida.

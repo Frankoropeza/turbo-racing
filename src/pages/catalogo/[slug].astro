@@ -1,14 +1,15 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Breadcrumbs from '@components/Breadcrumbs.astro';
+import Hero from '@components/Hero.astro';
+import SectionMenu from '@components/SectionMenu.astro';
 import SectionHeader from '@components/SectionHeader.astro';
 import CategoryCard from '@components/CategoryCard.astro';
-import Boton from '@components/Boton.astro';
-import CtaFinal from '@components/CtaFinal.astro';
-import type { Migaja } from '@lib/seo';
-import { conAcento } from '@lib/texto';
+import FaqSection from '@components/FaqSection.astro';
+import { NAV } from '@config/site';
+import { parrafos } from '@lib/prosa';
+import { partirTitulo, sinAcento } from '@lib/texto';
 
 export async function getStaticPaths() {
   const paginas = await getCollection('catalogo');
@@ -21,17 +22,29 @@ interface Props {
 
 const { pagina } = Astro.props;
 const d = pagina.data;
-const { Content } = await render(pagina);
 const path = `/catalogo/${pagina.id}/`;
-const categorias = (await getCollection('categorias', ({ data }) => data.linea === d.linea)).sort(
-  (a, b) => a.data.orden - b.data.orden,
-);
+const [entrada, detalle] = parrafos(pagina);
+const categorias = (await getCollection('categorias', ({ data }) => data.linea === d.linea)).sort((a, b) => a.data.orden - b.data.orden);
 const slug = (id: string) => id.split('/').pop()!;
-const migas: Migaja[] = [
-  { nombre: 'Inicio', url: '/' },
-  { nombre: d.title, url: path },
-];
-const otro = d.linea === 'carros-rc' ? { href: '/catalogo/drones-pro/', label: 'Catálogo de drones' } : { href: '/catalogo/carros-rc/', label: 'Catálogo de carros RC' };
+const esCarros = d.linea === 'carros-rc';
+const otro = esCarros
+  ? { label: 'Drones FPV y profesionales', href: '/catalogo/drones-pro/' }
+  : { label: 'Carros de radio control', href: '/catalogo/carros-rc/' };
+const gamas = NAV.find((n) => n.href === path)?.children ?? [];
+const guias = esCarros
+  ? [
+      { label: 'Carros de control remoto: tipos y escalas', href: '/noticias/carros-de-control-remoto-guia-completa/' },
+      { label: 'Carros RC de gasolina y nitro', href: '/noticias/carros-control-remoto-gasolina-nitro/' },
+      { label: 'Motor brushless o brushed', href: '/noticias/motor-brushless-vs-brushed/' },
+      { label: 'Carreras de carros RC y sus categorías', href: '/noticias/carreras-de-carros-rc-categorias-reglamentos/' },
+    ]
+  : [
+      { label: 'Tipos de drones y sus usos', href: '/noticias/tipos-de-drones-clasificacion/' },
+      { label: 'Componentes de un dron FPV', href: '/noticias/componentes-dron-fpv-como-armar/' },
+      { label: 'Video FPV analógico o digital', href: '/noticias/video-fpv-analogico-vs-digital/' },
+      { label: 'Aftermovie con drones para eventos', href: '/noticias/aftermovie-con-drones-eventos/' },
+    ];
+const h1 = partirTitulo(d.encabezado.title);
 ---
 
 <BaseLayout
@@ -42,103 +55,102 @@ const otro = d.linea === 'carros-rc' ? { href: '/catalogo/drones-pro/', label: '
     description: d.description,
     path,
     image: categorias[0]?.data.imagen.src,
-    migas,
+    migas: [{ nombre: 'Inicio', url: '/' }, { nombre: d.title, url: path }],
     items: categorias.map((c) => ({ nombre: c.data.title, url: `${path}#${slug(c.id)}` })),
+    faq: d.faq.preguntas,
   }}
+  cierre={{ ...d.cta, titulo: sinAcento(d.cta.titulo) }}
 >
-  <Breadcrumbs migas={migas} />
+  <Hero badge={d.encabezado.badge} title={h1.title} accent={h1.accent} subtitle={d.encabezado.slogan ?? d.description} descRight={[entrada, detalle]} ctaPrimary={d.cta.boton} ctaSecondary={otro} />
+  <SectionMenu items={gamas} label="Gamas del catálogo" />
 
-  <section class="contenedor pt-10 md:pt-16">
-    <SectionHeader {...d.encabezado} nivel="h1">
-      <Content />
-    </SectionHeader>
-
-    {d.aviso && (
-      <aside class="mb-12 grid gap-4 rounded-2xl bg-paper p-6 md:grid-cols-12 md:items-center md:p-8">
-        <div class="md:col-span-9">
-          <h2 class="text-base font-medium text-ink">{d.aviso.titulo}</h2>
-          <p class="mt-1 text-sm leading-relaxed text-muted">{d.aviso.texto}</p>
+  <section class="section" aria-labelledby="gamas-title">
+    <div class="container">
+      <SectionHeader badge="Gamas" title={esCarros ? 'Carros RC por escala y especialidad' : 'Drones por tamaño y uso'} subtitle={d.description} id="gamas-title" />
+      {d.filtros && (
+        <div class="filtros" role="group" aria-label="Filtrar por especialidad" data-filtros hidden>
+          {d.filtros.map((f, i) => <button type="button" data-filtro={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>)}
         </div>
-        <div class="md:col-span-3 md:justify-self-end">
-          <Boton href={d.aviso.enlace.href} estilo="contorno">{d.aviso.enlace.label}</Boton>
-        </div>
-      </aside>
-    )}
-
-    {d.filtros && (
-      <div class="mb-10 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar categorías">
-        <span class="mr-2 text-sm text-muted">Filtrar:</span>
-        {d.filtros.map((f, i) => (
-          <button
-            type="button"
-            data-filtro={f.id}
-            aria-pressed={i === 0 ? 'true' : 'false'}
-            class="filtro rounded-full border border-line px-4 py-1.5 text-sm text-muted transition-colors hover:border-ink hover:text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-    )}
-  </section>
-
-  <section class="contenedor" aria-labelledby="titulo-categorias">
-    <h2 id="titulo-categorias" class="sr-only">Categorías</h2>
-    <div id="grid-categorias" class="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-      {categorias.map((cat, i) => (
-        <CategoryCard categoria={cat} href="/contacto/?servicio=catalogo" ctaLabel="Cotizar esta gama" prioridad={i < 3} />
-      ))}
+      )}
+      <ul class="reticula" id="gamas">
+        {categorias.map((cat) => <li class="celda"><CategoryCard categoria={cat} /></li>)}
+      </ul>
+      {d.aviso && (
+        <aside class="aviso" aria-labelledby="aviso-title">
+          <h2 id="aviso-title">{d.aviso.titulo}</h2>
+          <p>{d.aviso.texto} Fuente oficial: <a href={d.aviso.enlace.href} rel="noopener external">{d.aviso.enlace.label}</a>.</p>
+        </aside>
+      )}
     </div>
   </section>
 
   {d.bloque && (
-    <section class="contenedor mt-24 md:mt-32">
-      <div class="grid gap-10 border-t border-line pt-8 md:grid-cols-12 md:items-start">
-        <div class="md:col-span-6">
-          {d.bloque.badge && <p class="etiqueta mb-5">{d.bloque.badge}</p>}
-          <h2 class="text-3xl font-medium leading-[1.05] tracking-display text-ink md:text-5xl" set:html={conAcento(d.bloque.titulo)} />
-          <div class="mt-6 space-y-4 text-base leading-relaxed text-muted">
-            {d.bloque.parrafos.map((p) => <p>{p}</p>)}
-          </div>
-          <div class="mt-8"><Boton href={d.bloque.boton.href} estilo={d.bloque.boton.estilo}>{d.bloque.boton.label}</Boton></div>
+    <section class="section section--bg" aria-labelledby="bloque-title">
+      <div class="container bloque">
+        <div>
+          {d.bloque.badge && <p class="bloque__badge">{d.bloque.badge}</p>}
+          <h2 id="bloque-title">{sinAcento(d.bloque.titulo)}</h2>
+          {d.bloque.parrafos.map((p) => <p>{p}</p>)}
+          <a class="btn btn--ink" href={d.bloque.boton.href}>{d.bloque.boton.label}</a>
         </div>
-        <div class="md:col-span-5 md:col-start-8">
-          {d.bloque.tarjeta && (
-            <div class="rounded-2xl bg-paper p-8 md:p-10">
-              <p class="etiqueta">{d.bloque.tarjeta.etiqueta}</p>
-              <h3 class="mt-4 text-2xl font-medium tracking-tight text-ink">{d.bloque.tarjeta.titulo}</h3>
-              <ul class="mt-6 space-y-3 border-t border-line pt-6 text-sm text-muted">
-                {d.bloque.tarjeta.lista.map((item) => <li class="flex gap-2"><span class="text-primary-strong" aria-hidden="true">—</span>{item}</li>)}
-              </ul>
-              <p class="mt-6 text-xs text-muted">{d.bloque.tarjeta.nota}</p>
-            </div>
-          )}
-          {d.bloque.imagen && (
-            <div class="overflow-hidden rounded-2xl bg-paper">
-              <Image src={d.bloque.imagen} alt={d.bloque.alt ?? ''} widths={[480, 768, 1024]} sizes="(min-width: 768px) 40vw, 100vw" class="aspect-[4/3] w-full object-cover" />
-            </div>
-          )}
-        </div>
+        {d.bloque.tarjeta && (
+          <div class="card"><div class="card__body">
+            <p class="card__meta">{d.bloque.tarjeta.etiqueta}</p>
+            <h3>{d.bloque.tarjeta.titulo}</h3>
+            <ul class="puntos">{d.bloque.tarjeta.lista.map((item) => <li>{item}</li>)}</ul>
+            <p>{d.bloque.tarjeta.nota}</p>
+          </div></div>
+        )}
+        {d.bloque.imagen && (
+          <div class="foto"><Image src={d.bloque.imagen} alt={d.bloque.alt ?? ''} widths={[480, 768, 1024]} sizes="(min-width: 64rem) 45vw, 100vw" /></div>
+        )}
       </div>
     </section>
   )}
 
-  <div class="contenedor mt-16"><a href={otro.href} class="enlace">{otro.label} <span aria-hidden="true">→</span></a></div>
+  <section class="section" aria-labelledby="guias-title">
+    <div class="container">
+      <SectionHeader badge="Guías" title={esCarros ? 'Guías para elegir carro RC' : 'Guías para elegir dron'} subtitle="Comparativas y explicaciones técnicas para decidir antes de pedir una cotización." id="guias-title" />
+      <ul class="link-list reticula">{guias.map((g) => <li><a href={g.href}>{g.label}</a></li>)}</ul>
+    </div>
+  </section>
 
-  <CtaFinal {...d.cta} />
+  <FaqSection items={d.faq.preguntas} titulo={d.faq.titulo} texto={d.faq.texto} bg />
 </BaseLayout>
 
 <script>
-  const botones = document.querySelectorAll<HTMLButtonElement>('.filtro');
-  const tarjetas = document.querySelectorAll<HTMLElement>('#grid-categorias [data-tipo]');
-
-  botones.forEach((boton) => {
-    boton.addEventListener('click', () => {
-      const filtro = boton.dataset.filtro;
-      botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
-      tarjetas.forEach((t) => {
-        t.classList.toggle('hidden', !(filtro === 'todos' || t.dataset.tipo === filtro));
-      });
+  const grupo = document.querySelector<HTMLElement>('[data-filtros]');
+  if (grupo) {
+    const botones = grupo.querySelectorAll<HTMLButtonElement>('button');
+    const gamas = document.querySelectorAll<HTMLElement>('#gamas [data-tipo]');
+    const aplicar = (filtro?: string) => {
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === filtro)));
+      gamas.forEach((g) => { g.closest('li')!.hidden = filtro !== 'todos' && g.dataset.tipo !== filtro; });
+    };
+    grupo.hidden = false;
+    botones.forEach((b) => b.addEventListener('click', () => aplicar(b.dataset.filtro)));
+    // Un enlace directo a una gama la muestra aunque esté filtrada.
+    window.addEventListener('hashchange', () => {
+      aplicar('todos');
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
     });
-  });
+  }
 </script>
+
+<style>
+  .celda { display: grid; }
+  .filtros { display: flex; flex-wrap: wrap; gap: .6rem; margin-block-end: 1.75rem; }
+  .filtros button { min-height: 44px; padding: .5rem 1.1rem; border: 1px solid #767676; border-radius: 50px; background: var(--c-bg); color: var(--c-text); font-weight: 600; font-size: .9375rem; }
+  .filtros button:hover { border-color: var(--c-ink); }
+  .filtros button[aria-pressed='true'] { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-on-dark); }
+  .aviso { margin-block-start: 2.5rem; border: 1px solid var(--c-border); border-inline-start: 4px solid var(--c-accent); border-radius: var(--radius-sm); padding: 1.5rem; background: var(--c-bg-alt); line-height: 1.7; }
+  .aviso h2 { font-size: var(--text-fluid-18-20); font-weight: 600; margin-block-end: .35rem; }
+  .bloque { display: grid; gap: 2rem; }
+  .bloque > * { min-width: 0; }
+  .bloque__badge { font-size: .875rem; font-weight: 600; color: var(--c-primary); margin-block-end: .6rem; }
+  .bloque h2 { font-size: var(--text-fluid-30-40); font-weight: 600; line-height: 1.15; letter-spacing: -.03em; margin-block-end: 1rem; }
+  .bloque > div:first-child > p:not(.bloque__badge) { color: var(--c-text-muted); line-height: 1.7; margin-block-end: 1rem; }
+  .bloque .btn { margin-block-start: .5rem; }
+  .bloque .foto img { aspect-ratio: 4 / 3; }
+  @media (min-width: 64rem) { .bloque { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; align-items: center; } }
+</style>

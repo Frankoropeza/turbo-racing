@@ -87,6 +87,24 @@ En coche, llévalas en su bolsa, a voltaje de almacenamiento y lejos del calor. 
 
 Una LiPo dañada no va a la basura. Descárgala por completo con el modo de descarga del cargador y llévala a un centro de acopio de baterías o de residuos electrónicos.
 
+## Preguntas frecuentes sobre baterías LiPo
+
+### ¿A qué voltaje se guarda una batería LiPo?
+
+Entre 3.8 y 3.85 V por celda. Casi todos los cargadores tienen un modo de almacenamiento que la lleva a ese punto.
+
+### ¿A cuánta corriente se carga una LiPo?
+
+A 1C como norma. Una batería de 1,500 mAh se carga a 1.5 A.
+
+### ¿Se puede seguir usando una batería inflada?
+
+No. La hinchazón, aunque sea leve, es señal de que debe retirarse y llevarse a un centro de acopio.
+
+### ¿Las baterías LiPo pueden viajar en avión?
+
+Van en el equipaje de mano, nunca documentadas. Las de hasta 100 Wh suelen estar permitidas; confirma la política de tu aerolínea antes de viajar.
+
 ## Mantenimiento y servicio
 
 Muchas fallas que parecen del dron o del carro empiezan en la batería o en los conectores. Si buscas un taller especializado en drones, una escuela donde aprender más de electrónica o una tienda con baterías y cargadores de calidad, te recomendamos nuestra guía sobre [DRONN, el portal que reúne a las empresas de drones del país](/noticias/dronn-portal-de-drones-en-mexico/).

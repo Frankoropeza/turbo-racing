@@ -90,6 +90,24 @@ Un dron FPV necesita campo abierto, lejos de zonas urbanas y de aeropuertos, y d
 
 No hay una respuesta única, y está bien. Muchos pilotos empiezan con un carro, aprenden electrónica, baterías y ajustes sin presión, y llegan al FPV con una base técnica sólida. Otros entran directo al FPV y años después descubren el RC como otra forma de competir. Lo que sí vemos una y otra vez es que quien empieza por lo que más le emociona es quien se queda en el hobby.
 
+## Preguntas frecuentes sobre carros RC y drones FPV
+
+### ¿Qué se aprende más rápido, un carro RC o un dron FPV?
+
+El carro RC. En media hora ya das vueltas a la pista, mientras que el FPV pide semanas de simulador antes del primer vuelo en modo acro.
+
+### ¿Qué es más caro de reparar después de un golpe?
+
+Por lo general el dron, porque cae desde altura y a velocidad. En un carro lo común es cambiar un brazo de suspensión o una llanta.
+
+### ¿Un carro RC necesita algún registro?
+
+No existe una norma aeronáutica para carros RC. Los drones de más de 250 g sí se registran ante la autoridad.
+
+### ¿Lo que se aprende con un carro sirve para volar drones?
+
+Sí. Comparten radios de 2.4 GHz, motores sin escobillas y baterías LiPo, así que llegas al FPV con una base técnica.
+
 ## Prueba antes de comprar
 
 Nuestra recomendación honesta: antes de gastar, maneja y vuela. En nuestras [experiencias familiares](/servicios/familias/) puedes rentar equipo por sesión y probar ambas disciplinas con instructores, y en la [Pro Liga México](/servicios/pro-liga/) puedes ver de cerca cómo compiten los pilotos de drift RC y de FPV. Si ya lo tienes claro, revisa nuestro [catálogo de carros RC](/catalogo/carros-rc/) o nuestro [catálogo de drones](/catalogo/drones-pro/).
