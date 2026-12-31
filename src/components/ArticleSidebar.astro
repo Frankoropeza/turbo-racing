@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { Seccion } from '@lib/prosa';
+import { elegirBanner } from '../data/banners-laterales';
+import BannerLateral from './BannerLateral.astro';
 
 interface Props {
   indice: readonly Seccion[];
@@ -9,10 +11,13 @@ interface Props {
 }
 
 const { indice, servicio, autor } = Astro.props;
+const excluir = servicio ? [`/servicios/${servicio.id}/`] : [];
+const destino = elegirBanner(Astro.url.pathname, excluir)?.href;
+// El catálogo que ya anuncia el banner no se repite en la lista.
 const catalogos = [
   { label: 'Carros RC por escala', href: '/catalogo/carros-rc/' },
   { label: 'Drones FPV y profesionales', href: '/catalogo/drones-pro/' },
-];
+].filter((c) => c.href !== destino);
 ---
 
 <aside class="lateral" aria-label="Contenido y servicios relacionados">
@@ -32,6 +37,7 @@ const catalogos = [
     <ul>{catalogos.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>
     <p class="lateral__autor">Por {autor}</p>
   </div>
+  <BannerLateral excluir={excluir} />
 </aside>
 
 <style>
